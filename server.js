@@ -121,4 +121,48 @@ async function sendWhatsAppMessage(toPhone, text) {
             'Authorization': `Bearer ${WHATSAPP_TOKEN}`,
             'Content-Type': 'application/json'
         },
-        body:
+        body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            recipient_type: 'individual',
+            to: toPhone,
+            type: 'text',
+            text: {
+                preview_url: true,
+                body: text
+            }
+        })
+    });
+
+    if (!response.ok) {
+        const err = await response.text();
+        console.error('❌ Failed to send WhatsApp message:', err);
+    } else {
+        console.log(`✅ Velo replied to ${toPhone}`);
+    }
+}
+
+async function markMessageAsRead(messageId) {
+    if (!WHATSAPP_TOKEN || !PHONE_NUMBER_ID) return;
+
+    const url = `https://graph.facebook.com/v21.0/${PHONE_NUMBER_ID}/messages`;
+    await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${WHATSAPP_TOKEN}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            status: 'read',
+            message_id: messageId
+        })
+    }).catch(() => {});
+}
+
+app.get('/', (req, res) => {
+    res.send('🟢 Velo WhatsApp Assistant Server is running!');
+});
+
+app.listen(PORT, () => {
+    console.log(`🚀 Velo WhatsApp Server listening on port ${PORT}`);
+});
